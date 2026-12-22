@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>PARALI-Sat Mission Prototype</title>
+<meta name="description" content="Interactive mission simulator for PARALI-Sat, a 3U CubeSat that maps stubble-burn scars over Sangrur, Punjab. Change slew angle, number of satellites, ground-station mask and imaging load to see orbit, revisit, power, battery and data budgets, and try a burn-scar detection demo on synthetic fields. Also known as a CubeSat mission design calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#5b6570;--bd:#d5dae0;--ac:#1565c0;--ok:#2e7d32;--bad:#c62828;--ca:#eef3fb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1d2127;--tx:#e8ebef;--mu:#9aa5b1;--bd:#333a43;--ac:#64a8ff;--ok:#6fcf74;--bad:#ff7b72;--ca:#232a33;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1d2127;--tx:#e8ebef;--mu:#9aa5b1;--bd:#333a43;--ac:#64a8ff;--ok:#6fcf74;--bad:#ff7b72;--ca:#232a33;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:0 0 2px}h2{font-size:15px;margin:0 0 8px}p.s{color:var(--mu);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+.g{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 16px}
+label{display:flex;justify-content:space-between;font-size:13px;color:var(--mu)}label b{color:var(--tx)}
+input[type=range]{width:100%}select,button{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}button{cursor:pointer;background:var(--ac);color:#fff;border:0}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.k{background:var(--ca);border-radius:8px;padding:8px}.k span{display:block;font-size:11px;color:var(--mu)}.k b{font-size:17px}
+canvas{width:100%;display:block;border-radius:6px;background:var(--ca)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}table{border-collapse:collapse;width:100%}td{padding:4px 6px;border-bottom:1px solid var(--bd);font-size:13px}
+.sc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sc canvas{image-rendering:pixelated}.sc div{font-size:11px;color:var(--mu);text-align:center}
+nav.tn{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px;margin:-16px -16px 14px}
+nav.tn a{color:var(--mu);text-decoration:none;padding:4px 8px;border-radius:6px;font-size:13px}nav.tn a:hover{background:var(--ca);color:var(--tx)}
+section{scroll-margin-top:64px}
+.hero{background:linear-gradient(135deg,var(--ca),var(--card));border:1px solid var(--bd);border-radius:14px;padding:28px 20px;margin-bottom:14px}
+.hero h1{font-size:34px;margin:8px 0}.hero .tg{font-size:17px;color:var(--mu);max-width:640px;margin:0}
+.pill{display:inline-block;font-size:12px;background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:2px 10px;color:var(--mu)}
+.hero a.b{display:inline-block;margin:16px 8px 0 0;padding:8px 14px;border-radius:8px;text-decoration:none;background:var(--ac);color:#fff}.hero a.b.o{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:14px}.stats div{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}.stats b{display:block;font-size:20px;color:var(--ac)}.stats span{font-size:12px;color:var(--mu)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.steps div{background:var(--ca);border-radius:10px;padding:10px;font-size:13px}.steps b{display:block;color:var(--ac);margin-bottom:2px}
+details{border-bottom:1px solid var(--bd);padding:7px 0}summary{cursor:pointer;font-weight:600}details p{margin:6px 0 2px;color:var(--mu)}
+.rm{list-style:none;padding:0;margin:0}.rm li{padding:6px 0 6px 18px;border-left:3px solid var(--bd);margin-left:6px}.rm li.d{border-color:var(--ok)}.rm b{display:block}
+footer{color:var(--mu);font-size:12px;text-align:center;padding:12px 0 24px}
+</style></head><body><main>
+<nav class="tn"><a href="#top">Overview</a><a href="#how">How it works</a><a href="#craft">Spacecraft</a><a href="#res">Results</a><a href="#lim">Limits</a><a href="#sim">Simulator</a><a href="#road">Roadmap</a><a href="#faq">FAQ</a></nav>
+<section id="top" class="hero"><span class="pill">India Space Lab · Winter Internship 2026–27 · Cansat &amp; Cubesat project</span><h1>PARALI-Sat</h1><p class="tg">A 3U CubeSat that tells Sangrur's officers which fields have burned since the last look, with hectares per village, within 24 hours.</p><a class="b" href="#sim">Open the simulator</a><a class="b o" href="#how">How it works</a><p class="s" style="margin:14px 0 0">Mission design by Vishant Bhardwaj, SRM Institute of Science and Technology, Delhi-NCR Campus. Parali is the Hindi word for paddy straw.</p></section>
+<div class="stats"><div><b>18.3 m</b><span>ground pixel, 75 km frame</span></div><div><b>94.5 min</b><span>orbit at 500 km, 15.24 a day</span></div><div><b>35.7 min</b><span>longest eclipse</span></div><div><b>52 vs 209 Wh</b><span>used vs generated per day</span></div><div><b>100 vs 360 MB</b><span>produced vs sendable per day</span></div><div><b>4.5 days</b><span>mean revisit, one satellite</span></div></div>
+<section class="card"><h2>The problem</h2><p style="margin:0">After the paddy harvest, many Punjab farmers burn the straw to clear fields for wheat. The smoke reaches Delhi-NCR. Active-fire counts from large satellites show where flames were seen, but not which fields burned or how much. District officers need a dated map of burn scars while the evidence is fresh, because fields are ploughed within days.</p></section>
+<section class="card" id="how"><h2>How it works: question to spacecraft</h2><div class="steps"><div><b>1 Question</b>Which Sangrur fields burned since the last look?</div><div><b>2 Measurement</b>Red and near-infrared reflectance change at 20 m or better.</div><div><b>3 Physics</b>Char absorbs near-infrared light; a fixed 10:30 sun angle keeps comparisons fair.</div><div><b>4 Instrument</b>4-band camera, 150 mm lens, 5.5 µm pixels: 18.3 m pixels.</div><div><b>5 Spacecraft</b>3U bus, tilts ±25°, 14 W solar, 2 Mbit/s S-band downlink.</div></div></section>
+<section class="card" id="craft"><h2>Spacecraft block diagram</h2><svg viewBox="0 0 640 250" style="width:100%;height:auto;font:11px system-ui"><defs><marker id="mr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0L6,3L0,6z" fill="#c62828"/></marker><marker id="mb" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0L6,3L0,6z" fill="#1565c0"/></marker></defs>
+<g style="fill:var(--ca);stroke:var(--bd)"><rect x="15" y="15" width="140" height="38" rx="6"/><rect x="15" y="85" width="140" height="38" rx="6"/><rect x="15" y="155" width="140" height="38" rx="6"/><rect x="225" y="10" width="170" height="36" rx="6"/><rect x="225" y="58" width="170" height="36" rx="6"/><rect x="225" y="106" width="170" height="36" rx="6"/><rect x="225" y="154" width="170" height="36" rx="6"/><rect x="225" y="202" width="170" height="36" rx="6"/><rect x="500" y="80" width="130" height="60" rx="6"/></g>
+<g style="fill:var(--tx)" text-anchor="middle"><text x="85" y="38">Solar panels (14 W avg)</text><text x="85" y="108">Power system (0.2 W)</text><text x="85" y="178">Battery 40 Wh</text><text x="310" y="32">ADCS 1.2 W</text><text x="310" y="80">Camera 3 W imaging</text><text x="310" y="128">Computer 0.4 W</text><text x="310" y="176">UHF radio 0.3/2 W</text><text x="310" y="224">S-band radio 8 W</text><text x="565" y="106">Ground station</text><text x="565" y="122">→ Sangrur officers</text></g>
+<g stroke="#c62828" stroke-width="2.5" fill="none" marker-end="url(#mr)"><path d="M85 53V85"/><path d="M85 155V123"/><path d="M155 104H190" marker-end="none"/><path d="M190 28V220" marker-end="none"/><path d="M190 28H225"/><path d="M190 76H225"/><path d="M190 124H225"/><path d="M190 172H225"/><path d="M190 220H225"/></g>
+<g stroke="#1565c0" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#mb)"><path d="M395 28H440V220" marker-end="none"/><path d="M395 76H440" marker-end="none"/><path d="M395 124H440" marker-end="none"/><path d="M395 172H440" marker-end="none"/><path d="M395 220H440" marker-end="none"/><path d="M440 110H500"/></g>
+<text x="40" y="245" style="fill:#c62828">━ power</text><text x="110" y="245" style="fill:#1565c0">╌ data / radio</text></svg></section>
+<section class="card" id="res"><h2>Results at a glance (from the report)</h2><table><tr><td>Orbit speed / period</td><td>7.62 km/s / 94.5 min</td></tr><tr><td>Battery: largest discharge, stress case</td><td>2.5 Wh of 8 Wh allowed</td></tr><tr><td>Revisit, 1 satellite (±25° tilt)</td><td>4.5 days mean, 9 days longest</td></tr><tr><td>Revisit, 6 satellites</td><td>0.8 days mean, 1 day longest</td></tr><tr><td>Burn-scar detection, synthetic scenes</td><td>77% of burned fields found, 94% precision</td></tr><tr><td>Image to last bit on the ground</td><td>1.6 h (brief's passes) to 12 h (10° mask)</td></tr></table><p class="s" style="margin:8px 0 0">Detection results come from synthetic scenes with assumed reflectances, not real imagery.</p></section>
+<section class="card" id="lim"><h2>Two things it cannot do, and the fix</h2><div class="g g2"><div class="k"><b>No daily coverage with one satellite</b><span style="font-size:13px;color:var(--tx);margin-top:4px">Looks are 4.5 days apart on average, up to 9. Fix: a constellation of about six satellites, plus a thermal band for active flames.</span></div><div class="k"><b>Blind through cloud, thick smoke and night</b><span style="font-size:13px;color:var(--tx);margin-top:4px">Optical cameras need a clear view. Fix: onboard cloud screening and a second payload, thermal or radar, on a larger bus.</span></div></div></section>
+<h1 id="sim">Mission simulator</h1>
+<p class="s">3U CubeSat, 500 km Sun-synchronous orbit (10:30 local time), watching Sangrur, Punjab for stubble-burn scars. Change the settings and every budget recalculates. Same physics and numbers as the project report; sun and orbit use simplified models.</p>
+<div class="card"><h2>Mission settings</h2><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"><button data-p="25,1,10,1,360">Report baseline</button><button data-p="25,6,10,1,360">Daily service (6 satellites)</button><button data-p="25,1,10,0.8,181">Practical ground station</button><button data-p="10,1,36,0.5,181">Stress case</button></div><div class="ctl">
+<label>Max tilt (off-nadir) <b id="vE">25°</b></label><input id="E" type="range" min="0" max="40" value="25">
+<label>Satellites in the plane <b id="vN">1</b></label><input id="N" type="range" min="1" max="6" value="1">
+<label>Frames per imaging day <b id="vF">10</b></label><input id="F" type="range" min="1" max="36" value="10">
+<label>Solar output factor <b id="vS">1.00</b></label><input id="S" type="range" min="0.5" max="1" step="0.05" value="1">
+<label>Chance a look is cloud/smoke-free <b id="vC">60%</b></label><input id="C" type="range" min="10" max="100" step="5" value="60">
+<label>Ground station</label><select id="M"><option value="360">Brief: 4 passes × 8 min, 75% usable (360 MB/day)</option><option value="282">5° elevation mask (282 MB/day)</option><option value="181">10° elevation mask (181 MB/day)</option></select>
+</div></div>
+<div class="card"><h2>Design assistant</h2><ul id="adv" style="margin:0;padding-left:18px"></ul></div>
+<div class="card"><h2>Orbit (from the brief's formulas)</h2><div class="kp" id="orb"></div></div>
+<div class="g g2">
+<div class="card"><h2>Coverage of Sangrur, 47 days from 15 Oct <span id="rv" style="font-weight:400;color:var(--mu)"></span></h2>
+<canvas id="gt" width="640" height="400"></canvas>
+<label style="margin-top:6px">Day shown <b id="vD">0</b></label><input id="D" type="range" min="0" max="46" value="0">
+<div class="kp" id="cov" style="margin-top:8px"></div><p class="s" style="margin:6px 0 0">Report (full Sun model): 1 satellite, ±25° → 11 looks, 4.5 days mean. Looks need sun above 30° at Sangrur.</p></div>
+<div class="card"><h2>Battery over 24 h on an imaging day</h2><canvas id="bt" width="640" height="400"></canvas><div class="kp" id="pw" style="margin-top:8px"></div></div>
+</div>
+<div class="card"><h2>Live simulation of the day chosen above (IST)</h2><canvas id="lv" width="900" height="420"></canvas><div style="display:flex;gap:8px;align-items:center;margin:8px 0"><button id="pl">Play</button><button id="nx">Next look</button><input id="L" type="range" min="0" max="86399" step="30" value="19000" style="flex:1"></div><div class="kp" id="ls"></div><p class="s" style="margin-top:8px">Night side shaded. Circle = area the satellite can reach with the chosen tilt. Imaging happens near 10:52 IST over Punjab; data leaves in ground-station passes. Runs at 600× real time.</p></div>
+<div class="card"><h2>Looks at Sangrur by day of the season</h2><canvas id="ss" width="900" height="130"></canvas><p class="s" id="ssk" style="margin:6px 0 0"></p></div>
+<div class="card"><h2>Camera trade-off (altitude 500 km, 4096 × 3000 sensor)</h2><div class="ctl"><label>Focal length <b id="vFl">150 mm</b></label><input id="Fl" type="range" min="50" max="300" step="10" value="150"><label>Pixel pitch <b id="vPx">5.5 µm</b></label><input id="Px" type="range" min="3" max="10" step="0.5" value="5.5"></div><div class="kp" id="cm" style="margin-top:8px"></div></div>
+<div class="card"><h2>S-band link budget vs elevation (illustrative)</h2><div class="ctl"><label>Satellite RF power <b id="vPt">2.0 W</b></label><input id="Pt" type="range" min="0.5" max="5" step="0.5" value="2"><label>Ground antenna gain <b id="vGr">30 dBi</b></label><input id="Gr" type="range" min="20" max="38" value="30"></div><canvas id="lk" width="640" height="260" style="margin-top:8px"></canvas><div class="kp" id="lkk" style="margin-top:8px"></div><p class="s" style="margin-top:8px">Assumed: 2.2 GHz, 6 dBi satellite antenna, 300 K system noise, 2 Mbit/s, 9.6 dB Eb/N0 needed plus 3 dB losses. Above the red line the link closes. Low elevations lose margin, which is why a 10° mask shortens usable pass time.</p></div>
+<div class="card"><h2>Requirement check</h2><table id="rq"></table></div>
+<div class="card"><h2>Burn-scar detection demo (synthetic fields, 18.3 m pixels)</h2>
+<div class="ctl"><label>Sensor noise σ <b id="vn">0.02</b></label><input id="n" type="range" min="0" max="0.08" step="0.005" value="0.02">
+<label>Haze difference between dates <b id="vh">0.5</b></label><input id="h" type="range" min="0" max="2" step="0.1" value="0.5">
+<label>NIR-drop threshold Td <b id="vt">0.05</b></label><input id="t" type="range" min="0.02" max="0.2" step="0.01" value="0.05"><div><button id="nw">New scene</button></div></div>
+<div class="sc" style="margin-top:8px"><div><canvas id="c1" width="120" height="120"></canvas>NIR, date 1</div><div><canvas id="c2" width="120" height="120"></canvas>NIR, date 2</div><div><canvas id="c3" width="120" height="120"></canvas>Detected (red) vs truth outline</div></div>
+<div class="kp" id="sr" style="margin-top:8px"></div>
+<p class="s" style="margin-top:8px">Assumed reflectances (not measured): stubble NIR 0.30, burned 0.08–0.16, wet ploughed soil as look-alike. Try raising haze: recall collapses, as in the report. The detection rule: NIR falls by more than Td, new NIR below 0.20, red falls by more than 0.06; a field is burned if at least half its pixels flag.</p></div>
+<section class="card" id="road"><h2>Roadmap to a real mission</h2><ul class="rm"><li class="d"><b>Concept and numbers (done)</b>Orbit, power, data and revisit simulated; this prototype.</li><li><b>Tune on real imagery</b>Use free Sentinel-2 scenes of Sangrur, resampled to 18.3 m, to set thresholds and measure real false alarms.</li><li><b>Choose real hardware</b>Replace the assumed camera, radios and attitude control with datasheet values and redo the budgets.</li><li><b>Engineering model</b>Bench test with the flight computer, power system, radios and camera.</li><li><b>Launch and a burning season</b>Licensing, launch, operations and field verification by district teams.</li></ul></section>
+<section class="card" id="faq"><h2>FAQ</h2><details><summary>Is this real satellite data?</summary><p>No. It is a simulation. Orbit, power and data follow the brief's formulas; revisit uses a simplified Sun and orbit model; reflectances, camera and link figures are assumptions.</p></details><details><summary>Why build a CubeSat when Sentinel-2 exists?</summary><p>Public missions have similar pixels but follow their own schedule. A dedicated satellite lets the user choose where and when to look. It is also a complete mission-design exercise.</p></details><details><summary>What does revisit mean here?</summary><p>The time between looks at Sangrur with the sun at least 30° high and the satellite tilted within the chosen limit.</p></details><details><summary>Why does the data margin shrink with a 10° mask?</summary><p>Low passes are short and weak, so the ground station gets fewer usable minutes per day.</p></details></section>
+<footer>PARALI-Sat prototype · India Space Lab Cansat &amp; Cubesat project, 2026 · All assumptions are listed in the project report.</footer></main>
+<script>
+const $=i=>document.getElementById(i),D2R=Math.PI/180,mu=3.986e14,R=6371e3,H=500e3,r=R+H,inc=97.4*D2R,nn=Math.sqrt(mu/r**3),T=2*Math.PI/nn,v=Math.sqrt(mu/r);
+const rho=Math.asin(R/r),ecl=2*rho/(2*Math.PI)*T,sunl=T-ecl,wE=7.2921159e-5,sr=0.9856*D2R/86400,RA0=200.8*D2R,G0=RA0-Math.PI,Om0=RA0-22.5*D2R-Math.PI,dec=-9*D2R;
+const gv=(la,lo)=>[R*Math.cos(la*D2R)*Math.cos(lo*D2R),R*Math.cos(la*D2R)*Math.sin(lo*D2R),R*Math.sin(la*D2R)],TG=gv(30.25,75.85);
+const decAt=t=>(-8.9-12.6*Math.min(t,47*86400)/(47*86400))*D2R,sun=t=>{const a=RA0+sr*t,d=decAt(t);return[Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),Math.sin(d)]};
+function eci(t,u0){const u=u0+nn*t,O=Om0+sr*t;return[r*(Math.cos(O)*Math.cos(u)-Math.sin(O)*Math.sin(u)*Math.cos(inc)),r*(Math.sin(O)*Math.cos(u)+Math.cos(O)*Math.sin(u)*Math.cos(inc)),r*Math.sin(u)*Math.sin(inc)]}
+function ecef(t,u0){const p=eci(t,u0),g=G0+wE*t,c=Math.cos(g),s=Math.sin(g);return[p[0]*c+p[1]*s,-p[0]*s+p[1]*c,p[2]]}
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>Math.hypot(a[0],a[1],a[2]);
+function acc(t,u0,E){const p=ecef(t,u0),l=[TG[0]-p[0],TG[1]-p[1],TG[2]-p[2]],d=nrm(l),eta=Math.acos(Math.max(-1,Math.min(1,-dot(l,p)/r/d)))/D2R;
+ const q=[p[0]-TG[0],p[1]-TG[1],p[2]-TG[2]],el=Math.asin(dot(q,TG)/R/nrm(q))/D2R;return eta<=E&&el>=45}
+let cache={};
+function coverage(E,N){const key=E+'_'+N;if(cache[key])return cache[key];const ev=[];
+ for(let k=0;k<N;k++){let last=-1e9,st=null,cnt=0;for(let t=0;t<47*86400;t+=15){if(acc(t,2*Math.PI*k/N,E)){if(st===null){st=t}else if(t-last>120){ev.push((st+last)/2);st=t}last=t}else if(st!==null&&t-last>120){ev.push((st+last)/2);st=null}}if(st!==null)ev.push((st+last)/2)}
+ ev.sort((a,b)=>a-b);const g=[];for(let i=1;i<ev.length;i++)g.push((ev[i]-ev[i-1])/86400);
+ return cache[key]={ev,n:ev.length,mean:g.length?g.reduce((a,b)=>a+b)/g.length:null,max:g.length?Math.max(...g):null}}
+const K=(l,b)=>`<div class="k"><span>${l}</span><b>${b}</b></div>`;
+function drawTracks(E,N,day){const c=$('gt'),x=c.getContext('2d'),w=c.width,h=c.height,cs=getComputedStyle(document.body);x.clearRect(0,0,w,h);
+ const X=lo=>(lo-55)/45*w,Y=la=>h-(la-10)/35*h;x.strokeStyle=cs.getPropertyValue('--bd');x.fillStyle=cs.getPropertyValue('--mu');x.font='11px sans-serif';
+ for(let lo=60;lo<=100;lo+=10){x.beginPath();x.moveTo(X(lo),0);x.lineTo(X(lo),h);x.stroke();x.fillText(lo+'°E',X(lo)+2,h-3)}
+ for(let la=15;la<=45;la+=10){x.beginPath();x.moveTo(0,Y(la));x.lineTo(w,Y(la));x.stroke();x.fillText(la+'°N',3,Y(la)-2)}
+ for(let k=0;k<N;k++){let pl=null;for(let t=day*86400;t<day*86400+86400;t+=15){const p=ecef(t,2*Math.PI*k/N),la=Math.asin(p[2]/r)/D2R,lo=Math.atan2(p[1],p[0])/D2R,dl=pl===null?-1:la-pl;pl=la;
+  if(dl<0&&la>10&&la<45&&lo>55&&lo<100){x.fillStyle=acc(t,2*Math.PI*k/N,E)?'#c62828':cs.getPropertyValue('--ac');x.fillRect(X(lo)-1,Y(la)-1,acc(t,2*Math.PI*k/N,E)?5:2,acc(t,2*Math.PI*k/N,E)?5:2)}}}
+ x.fillStyle='#c62828';x.beginPath();x.arc(X(75.85),Y(30.25),6,0,7);x.fill();x.fillStyle=cs.getPropertyValue('--tx');x.fillText('Sangrur',X(75.85)+8,Y(30.25)-6);
+ x.fillRect(X(77.57)-4,Y(28.83)-4,8,8);x.fillText('Ground station',X(77.57)+8,Y(28.83)+14)}
+const P4=[[19145,19625],[24810,25100],[56955,57435],[62550,63030]],tImg=19362;
+function power(F,S){const dt=10,E=[];let soc=40,gen=0,ld=0,min=40,mx=0,eu=Math.sqrt(0);const sb=F*10/0.25/4,uh=417/4,camT=F*60;
+ for(let t=0;t<86400;t+=dt){const p=eci(t,0),s=sun(t),pr=dot(p,s),pp=Math.hypot(p[0]-pr*s[0],p[1]-pr*s[1],p[2]-pr*s[2]),lit=!(pr<0&&pp<R);
+  let L=2.1;if(Math.abs(t-tImg)<camT/2)L+=3;for(const q of P4){const c=(q[0]+q[1])/2;if(Math.abs(t-c)<sb/2)L+=8;if(Math.abs(t-c)<uh/2)L+=2}
+  const G=lit?14*S:0;soc=Math.min(40,soc+(G-L)*dt/3600);gen+=G*dt/3600;ld+=L*dt/3600;min=Math.min(min,soc);E.push(soc)}
+ return{E,gen,ld,min}}
+function drawBat(E){const c=$('bt'),x=c.getContext('2d'),w=c.width,h=c.height,cs=getComputedStyle(document.body);x.clearRect(0,0,w,h);
+ const Y=e=>h-20-(e-30)/10.5*(h-30);x.strokeStyle=cs.getPropertyValue('--bd');x.fillStyle=cs.getPropertyValue('--mu');x.font='11px sans-serif';
+ [30,32,34,36,38,40].forEach(e=>{x.beginPath();x.moveTo(30,Y(e));x.lineTo(w,Y(e));x.stroke();x.fillText(e,2,Y(e)+3)});
+ x.setLineDash([5,4]);x.strokeStyle='#c62828';x.beginPath();x.moveTo(30,Y(32));x.lineTo(w,Y(32));x.stroke();x.setLineDash([]);x.fillStyle='#c62828';x.fillText('20% discharge limit (32 Wh)',36,Y(32)-4);
+ x.strokeStyle=cs.getPropertyValue('--ac');x.lineWidth=2;x.beginPath();E.forEach((e,i)=>{const px=30+i/E.length*(w-30);i?x.lineTo(px,Y(Math.max(30,e))):x.moveTo(px,Y(e))});x.stroke();x.lineWidth=1;
+ x.fillStyle=cs.getPropertyValue('--mu');[0,6,12,18,24].forEach(hh=>x.fillText(hh+' h',30+hh/24*(w-30)-8,h-4))}
+function update(){const Ev=+$('E').value,N=+$('N').value,F=+$('F').value,S=+$('S').value,M=+$('M').value,day=+$('D').value;
+ $('vE').textContent=Ev+'°';$('vC').textContent=$('C').value+'%';$('vN').textContent=N;$('vF').textContent=F;$('vS').textContent=S.toFixed(2);$('vD').textContent=day;
+ $('orb').innerHTML=K('Speed',(v/1000).toFixed(2)+' km/s')+K('Period',(T/60).toFixed(1)+' min')+K('Orbits per day',(86400/T).toFixed(2))+K('Longest eclipse',(ecl/60).toFixed(1)+' min')+K('Sunlit per orbit',(sunl/60).toFixed(1)+' min')+K('GSD (f 150 mm, 5.5 µm)',gsdNow().toFixed(1)+' m');
+ const cv=coverage(Ev,N);$('cov').innerHTML=K('Looks in 47 days',cv.n)+K('Mean gap',cv.mean===null?'n/a':cv.mean.toFixed(1)+' d')+K('Longest gap',cv.max===null?'n/a':cv.max.toFixed(1)+' d')+K('Gap between usable looks',cv.mean===null?'n/a':(cv.mean*100/$('C').value).toFixed(1)+' d');
+ $('rv').textContent='(red = in reach today)';drawTracks(Ev,N,day);
+ const p=power(F,S);lastP=p;drawBat(p.E);const dod=40-p.min,used=p.ld,gen=p.gen,data=F*10;
+ $('pw').innerHTML=K('Used / day',used.toFixed(1)+' Wh')+K('With 20% margin',(used*1.2).toFixed(1)+' Wh')+K('Generated / day',gen.toFixed(1)+' Wh')+K('Largest discharge',dod.toFixed(2)+' Wh');
+ const ok=(c)=>c?'<b class="ok">Met</b>':'<b class="bad">Not met</b>';
+ $('rq').innerHTML=`<tr><td>R1 Mean gap between looks ≤ 5 days</td><td>${cv.mean===null?'no looks':cv.mean.toFixed(1)+' d'}</td><td>${ok(cv.mean!==null&&cv.mean<=5)}</td></tr>
+ <tr><td>R1b Mean gap between usable (cloud-free) looks ≤ 5 days</td><td>${cv.mean===null?'no looks':(cv.mean*100/$('C').value).toFixed(1)+' d'}</td><td>${ok(cv.mean!==null&&cv.mean*100/$('C').value<=5)}</td></tr>
+ <tr><td>R2 GSD ≤ 20 m</td><td>${gsdNow().toFixed(1)} m</td><td>${ok(gsdNow()<=20)}</td></tr>
+ <tr><td>R4 Generated ≥ 1.2 × used</td><td>${(gen/used).toFixed(2)} × (need 1.20)</td><td>${ok(gen>=1.2*used)}</td></tr>
+ <tr><td>R5 Battery discharge ≤ 8 Wh</td><td>${dod.toFixed(2)} Wh</td><td>${ok(dod<=8)}</td></tr>
+ <tr><td>R6 Data per day ≤ downlink capacity</td><td>${data} MB of ${M} MB (${(100*data/M).toFixed(0)}%)</td><td>${ok(data<=M)}</td></tr>`}
+/* ---- burn-scar demo ---- */
+let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296},gs=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(6.2832*rnd());
+let scene=null;
+function mk(){seed=(Math.random()*1e9)|0;const Nn=120,id=new Int16Array(Nn*Nn).fill(-1),fl=[],st=[[0,0,Nn,Nn]];
+ while(st.length){const[x,y,w,h]=st.pop(),a=w*h*335/1e4,tg=Math.exp(Math.log(.25)+rnd()*Math.log(16));
+  if(a<=tg*1.6||Math.min(w,h)<4){fl.push([x,y,w,h]);continue}
+  if(w>=h){const k=Math.floor((.35+.3*rnd())*w);st.push([x,y,k,h],[x+k,y,w-k,h])}else{const k=Math.floor((.35+.3*rnd())*h);st.push([x,y,w,k],[x,y+k,w,h-k])}}
+ const F=fl.map((f,i)=>{const g=rnd()<.2,b=!g&&rnd()<.375,pl=!g&&!b&&rnd()<.125,fr=b?.6+.4*rnd():0;return{f,g,b,pl,fr,v:[1+.08*gs(),1+.08*gs()],bn:.08+.08*rnd(),br:.05+.05*rnd(),pn:.14+.08*rnd(),pr:.10+.08*rnd()}});
+ F.forEach((o,i)=>{const[x,y,w,h]=o.f;for(let j=y+(y>0?1:0);j<y+h;j++)for(let k=x+(x>0?1:0);k<x+w;k++)id[j*Nn+k]=i});
+ scene={Nn,id,F,e:Array.from({length:Nn*Nn},()=>[gs(),gs(),gs(),gs(),gs(),gs()])}}
+function demo(){if(!scene)mk();const{Nn,id,F,e}=scene,s=+$('n').value,hz=+$('h').value,Td=+$('t').value;
+ $('vn').textContent=s.toFixed(3);$('vh').textContent=hz.toFixed(1);$('vt').textContent=Td.toFixed(2);
+ const cs=[$('c1'),$('c2'),$('c3')].map(c=>c.getContext('2d')),im=cs.map(c=>c.createImageData(Nn,Nn)),flag=new Uint8Array(Nn*Nn);
+ for(let i=0;i<Nn*Nn;i++){const o=id[i]<0?null:F[id[i]];let r1,n1,r2,n2;
+  if(!o){r1=r2=.18;n1=n2=.22}else if(o.g){r1=r2=.05*o.v[0];n1=n2=.40*o.v[1]}else{r1=.22*o.v[0];n1=.30*o.v[1];r2=r1;n2=n1;
+   if(o.b){r2=(1-o.fr)*r1+o.fr*o.br;n2=(1-o.fr)*n1+o.fr*o.bn}if(o.pl){r2=o.pr;n2=o.pn}}
+  const q=e[i];r1+=.012*q[0]+s*q[2];n1+=.012*q[1]+s*q[3];r2+=.012*q[1]+s*q[4]+.03*hz;n2+=.012*q[0]+s*q[5]+.02*hz;
+  flag[i]=(n2-n1<-Td&&n2<.2&&r2-r1<-.06)?1:0;
+  const g1=Math.max(0,Math.min(255,n1*510)),g2=Math.max(0,Math.min(255,n2*510));
+  im[0].data.set([g1,g1,g1,255],i*4);im[1].data.set([g2,g2,g2,255],i*4);im[2].data.set(flag[i]?[220,40,40,255]:[g2*.6,g2*.6,g2*.6,255],i*4)}
+ let tp=0,fp=0,fn=0,nb=0;F.forEach((o,i)=>{const[x,y,w,h]=o.f;let c=0,t=0;for(let j=y;j<y+h;j++)for(let k=x;k<x+w;k++)if(id[j*Nn+k]===i){t++;c+=flag[j*Nn+k]}
+  const d=t>0&&c/t>=.5;if(o.b){nb++;d?tp++:fn++}else if(d)fp++});
+ cs.forEach((c,i)=>c.putImageData(im[i],0,0));
+ const ctx=cs[2];ctx.strokeStyle='#00e676';ctx.lineWidth=1;F.forEach(o=>{if(o.b){const[x,y,w,h]=o.f;ctx.strokeRect(x+.5,y+.5,w-1,h-1)}});
+ $('sr').innerHTML=K('Fields',F.length)+K('Truly burned',nb)+K('Found (recall)',nb?(100*tp/nb).toFixed(0)+'%':'n/a')+K('Precision',tp+fp?(100*tp/(tp+fp)).toFixed(0)+'%':'n/a')+K('False alarms',fp)}
+let lastP=null,lastB=[],tL=19000,play=false,lastTs=0;
+function bufSeries(F,M){const o=[],rt=.25*(M/360);let b=0,dn=false;for(let t=0;t<86400;t+=10){if(!dn&&t>=tImg){b+=F*10;dn=true}for(const q of P4){const c=(q[0]+q[1])/2,L=(q[1]-q[0])*.75;if(t>=c-L/2&&t<c+L/2)b=Math.max(0,b-rt*10)}o.push(b)}return o}
+function liveDraw(){if(!lastP)return;const F=+$('F').value,N=+$('N').value,Ev=+$('E').value,c=$('lv'),x=c.getContext('2d'),w=c.width,h=c.height,cs=getComputedStyle(document.body),t=+$('D').value*86400+tL;
+ const X=lo=>(lo+180)/360*w,Y=la=>(90-la)/180*h;x.clearRect(0,0,w,h);
+ const lonS=(((RA0+sr*t)-(G0+wE*t))/D2R%360+540)%360-180;x.fillStyle='rgba(0,0,40,.28)';
+ for(let px=0;px<w;px+=3){const lo=px/w*360-180,lt=Math.atan(-Math.cos((lo-lonS)*D2R)/Math.tan(dec))/D2R;x.fillRect(px,0,3,Y(lt))}
+ x.strokeStyle=cs.getPropertyValue('--bd');x.fillStyle=cs.getPropertyValue('--mu');x.font='11px sans-serif';
+ for(let lo=-150;lo<=150;lo+=30){x.beginPath();x.moveTo(X(lo),0);x.lineTo(X(lo),h);x.stroke();x.fillText(lo+'°',X(lo)+2,h-3)}
+ for(let la=-60;la<=60;la+=30){x.beginPath();x.moveTo(0,Y(la));x.lineTo(w,Y(la));x.stroke();x.fillText(la+'°',3,Y(la)-2)}
+ const gam=(Math.asin(r/R*Math.sin(Ev*D2R))-Ev*D2R)/D2R;
+ for(let k=0;k<N;k++){const u0=2*Math.PI*k/N;let pl=null;x.strokeStyle='#c62828';x.lineWidth=1.5;x.beginPath();
+  for(let s=1800;s>=0;s-=30){const p=ecef(t-s,u0),lo=Math.atan2(p[1],p[0])/D2R,la=Math.asin(p[2]/r)/D2R;if(pl===null||Math.abs(lo-pl)>180)x.moveTo(X(lo),Y(la));else x.lineTo(X(lo),Y(la));pl=lo}x.stroke();x.lineWidth=1;
+  const p=ecef(t,u0),lo=Math.atan2(p[1],p[0])/D2R,la=Math.asin(p[2]/r)/D2R;x.fillStyle='#c62828';x.beginPath();x.arc(X(lo),Y(la),5,0,7);x.fill();
+  x.strokeStyle='rgba(198,40,40,.8)';x.beginPath();x.ellipse(X(lo),Y(la),gam*w/360,gam*h/180,0,0,7);x.stroke()}
+ x.fillStyle=cs.getPropertyValue('--ac');x.beginPath();x.arc(X(75.85),Y(30.25),4,0,7);x.fill();x.fillStyle=cs.getPropertyValue('--tx');x.fillText('Sangrur',X(75.85)+6,Y(30.25)-6);
+ const p0=eci(t,0),s0=sun(t),pr=dot(p0,s0),pp=Math.hypot(p0[0]-pr*s0[0],p0[1]-pr*s0[1],p0[2]-pr*s0[2]),lit=!(pr<0&&pp<R),i=Math.min(8639,Math.floor(tL/10));
+ let pass=false;const cx=dayCtx();cx.ps.forEach(q=>{if(t>=q[0]&&t<q[1])pass=true});const cam=cx.ev.some(e=>Math.abs(t-e)<F*30/cx.ev.length),ist=(t+19800)%86400,hh=Math.floor(ist/3600),mm=Math.floor(ist%3600/60);
+ $('ls').innerHTML=K('Time (IST)',String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'))+K('Sun',lit?'<span class="ok">Sunlight</span>':'Eclipse')+K('Ground link',pass?'<span class="ok">In pass</span>':'No contact')+K('Camera',cam?'<span class="ok">Imaging</span>':'Off')+K('Battery',lastP.E[i].toFixed(1)+' Wh')+K('Data on board',lastB[i].toFixed(0)+' MB')}
+function linkDraw(){const Pt=+$('Pt').value,Gr=+$('Gr').value;$('vPt').textContent=Pt.toFixed(1)+' W';$('vGr').textContent=Gr+' dBi';
+ const c=$('lk'),x=c.getContext('2d'),w=c.width,h=c.height,cs=getComputedStyle(document.body),lam=3e8/2.2e9,Gt=6,Ts=300,Rb=2e6,req=9.6,loss=3;
+ const mg=el=>{const s=Math.sin(el*D2R),d=-R*s+Math.sqrt((R*s)**2+2*R*H+H*H),fs=20*Math.log10(4*Math.PI*d/lam),eirp=10*Math.log10(Pt)+Gt,gt=Gr-10*Math.log10(Ts),eb=eirp-fs+gt+228.6-10*Math.log10(Rb);return{m:eb-req-loss,d,fs}};
+ x.clearRect(0,0,w,h);const Y=m=>h-20-(m+5)/30*(h-30),X=e=>34+e/90*(w-44);x.strokeStyle=cs.getPropertyValue('--bd');x.fillStyle=cs.getPropertyValue('--mu');x.font='11px sans-serif';
+ [-5,0,5,10,15,20,25].forEach(m=>{x.beginPath();x.moveTo(34,Y(m));x.lineTo(w,Y(m));x.stroke();x.fillText(m+' dB',0,Y(m)+3)});[0,10,30,60,90].forEach(e=>x.fillText(e+'°',X(e)-6,h-4));
+ x.strokeStyle='#c62828';x.beginPath();x.moveTo(34,Y(0));x.lineTo(w,Y(0));x.stroke();
+ x.strokeStyle=cs.getPropertyValue('--ac');x.lineWidth=2;x.beginPath();for(let e=0;e<=90;e+=2){const m=mg(e).m;e?x.lineTo(X(e),Y(m)):x.moveTo(X(e),Y(m))}x.stroke();x.lineWidth=1;
+ const a=mg(0),b=mg(10),o=mg(90);$('lkk').innerHTML=K('Slant range at 10°',(b.d/1000).toFixed(0)+' km')+K('Path loss 10° / zenith',b.fs.toFixed(1)+' / '+o.fs.toFixed(1)+' dB')+K('Margin at 10°',`<span class="${b.m>=0?'ok':'bad'}">${b.m.toFixed(1)} dB</span>`)+K('Margin at 0°',`<span class="${a.m>=0?'ok':'bad'}">${a.m.toFixed(1)} dB</span>`)}
+['Pt','Gr'].forEach(i=>$(i).addEventListener('input',linkDraw));
+const gsdNow=()=>500e3*(+$('Px').value*1e-6)/(+$('Fl').value/1000);
+function camDraw(){const f=+$('Fl').value,p=+$('Px').value,g=gsdNow();$('vFl').textContent=f+' mm';$('vPx').textContent=p.toFixed(1)+' µm';
+ $('cm').innerHTML=K('GSD',g.toFixed(1)+' m')+K('Frame size',(4096*g/1000).toFixed(0)+' × '+(3000*g/1000).toFixed(0)+' km')+K('Pixels per hectare',(1e4/g/g).toFixed(0))+K('Smallest scar (3×3 px)',(9*g*g/1e4).toFixed(2)+' ha')+K('Max exposure (half-pixel smear)',(0.5*g/7062*1000).toFixed(2)+' ms')+K('Tilt reach 2·h·tanη',(2*500*Math.tan(+$('E').value*D2R)).toFixed(0)+' km')}
+function seasonDraw(){const cv=coverage(+$('E').value,+$('N').value),c=$('ss'),x=c.getContext('2d'),w=c.width,h=c.height,cs=getComputedStyle(document.body);x.clearRect(0,0,w,h);
+ const cnt=new Array(47).fill(0);cv.ev.forEach(t=>cnt[Math.min(46,Math.floor(t/86400))]++);const bw=w/47;
+ cnt.forEach((n,d)=>{x.fillStyle=n?cs.getPropertyValue('--ac'):cs.getPropertyValue('--bd');const bh=n?Math.min(h-30,10+n*14):4;x.fillRect(d*bw+1,h-16-bh,bw-2,bh)});
+ x.fillStyle=cs.getPropertyValue('--mu');x.font='11px sans-serif';[0,10,20,30,40].forEach(d=>x.fillText('day '+d,d*bw,h-3));$('ssk').textContent=cnt.filter(n=>n).length+' of 47 days (15 Oct to 30 Nov) have at least one look; bar height = looks that day.'}
+function advice(){const E=+$('E').value,N=+$('N').value,F=+$('F').value,M=+$('M').value,C=$('C').value/100,cv=coverage(E,N),eff=cv.mean===null?null:cv.mean/C,t=[];
+ if(eff===null||eff>5)t.push('Coverage is the weak point: usable looks are '+(eff===null?'absent':eff.toFixed(1)+' days apart')+'. Add satellites, raise the tilt limit, or improve the cloud-free chance (thermal or radar payload).');
+ if(F*10>M)t.push('Downlink cannot carry '+F*10+' MB a day. Cut frames, add ground-station time, or screen cloudy frames onboard.');
+ if(40-lastP.min>8)t.push('Battery discharge is above 8 Wh. Add solar area or cut loads.');
+ if(lastP.gen<1.2*lastP.ld)t.push('Generation is below load plus 20% margin. Raise the solar factor or cut loads.');
+ if(gsdNow()>20)t.push('GSD is coarser than 20 m. Use a longer lens or smaller pixels.');
+ if(!t.length)t.push('All checks pass for these settings. Next limits to probe: lower the cloud-free chance, or try the 10° ground-station mask.');
+ $('adv').innerHTML=t.map(s=>'<li>'+s+'</li>').join('')}
+function fixLbl(){const s=$('orb').querySelectorAll('.k span');s[s.length-1].textContent='GSD (camera panel below)'}
+const _upd=update;update=function(){_upd();lastB=bufSeries(+$('F').value,+$('M').value);liveDraw();linkDraw();camDraw();seasonDraw();advice();fixLbl()};
+$('L').addEventListener('input',e=>{tL=+e.target.value;liveDraw()});
+$('pl').onclick=()=>{play=!play;$('pl').textContent=play?'Pause':'Play'};
+function tick(ts){if(play){tL=(tL+(ts-lastTs)/1000*600)%86400;$('L').value=tL}lastTs=ts;liveDraw();requestAnimationFrame(tick)}requestAnimationFrame(tick);
+document.querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>{const a=b.dataset.p.split(',');['E','N','F','S'].forEach((id,j)=>$(id).value=a[j]);$('M').value=a[4];update()});
+['E','N','F','S','M','D','C','Fl','Px'].forEach(i=>$(i).addEventListener('input',update));
+['n','h','t'].forEach(i=>$(i).addEventListener('input',demo));$('nw').onclick=()=>{mk();demo()};
+const SUNLIM=30,gsV=gv(28.83,77.57),TGh=[TG[0]/R,TG[1]/R,TG[2]/R];
+acc=function(t,u0,E){const p=ecef(t,u0),l=[TG[0]-p[0],TG[1]-p[1],TG[2]-p[2]],d=nrm(l),eta=Math.acos(Math.max(-1,Math.min(1,-dot(l,p)/r/d)))/D2R;if(eta>E)return false;
+ const q=[p[0]-TG[0],p[1]-TG[1],p[2]-TG[2]];if(Math.asin(dot(q,TG)/R/nrm(q))/D2R<45)return false;
+ const s=sun(t),g=G0+wE*t,c=Math.cos(g),sn=Math.sin(g),se=[s[0]*c+s[1]*sn,-s[0]*sn+s[1]*c,s[2]];return Math.asin(dot(se,TGh))/D2R>=SUNLIM};
+const ETA={};let SUNOK=null;
+function etaArr(N){if(ETA[N])return ETA[N];const L=Math.floor(47*86400/15);if(!SUNOK){SUNOK=new Uint8Array(L);for(let i=0;i<L;i++){const t=i*15,s=sun(t),g=G0+wE*t,c=Math.cos(g),sn=Math.sin(g),se=[s[0]*c+s[1]*sn,-s[0]*sn+s[1]*c,s[2]];SUNOK[i]=Math.asin(dot(se,TGh))/D2R>=SUNLIM?1:0}}
+ const A=[];for(let k=0;k<N;k++){const a=new Float32Array(L).fill(999),u0=2*Math.PI*k/N;for(let i=0;i<L;i++){if(!SUNOK[i])continue;const t=i*15,p=ecef(t,u0),l=[TG[0]-p[0],TG[1]-p[1],TG[2]-p[2]],d=nrm(l),q=[p[0]-TG[0],p[1]-TG[1],p[2]-TG[2]];
+  if(Math.asin(dot(q,TG)/R/nrm(q))/D2R<45)continue;a[i]=Math.acos(Math.max(-1,Math.min(1,-dot(l,p)/r/d)))/D2R}A.push(a)}return ETA[N]=A}
+coverage=function(E,N){const key=E+'_'+N;if(cache[key])return cache[key];const A=etaArr(N),L=A[0].length,ev=[];
+ for(const a of A){let st=-1,last=-1e9;for(let i=0;i<L;i++){const t=i*15;if(a[i]<=E){if(st<0)st=t;else if(t-last>120){ev.push((st+last)/2);st=t}last=t}else if(st>=0&&t-last>120){ev.push((st+last)/2);st=-1}}if(st>=0)ev.push((st+last)/2)}
+ ev.sort((x,y)=>x-y);const g=[];for(let i=1;i<ev.length;i++)g.push((ev[i]-ev[i-1])/86400);
+ return cache[key]={ev,n:ev.length,mean:g.length?g.reduce((x,y)=>x+y)/g.length:null,max:g.length?Math.max(...g):null}};
+function passesDay(D,k,N){const M=+$('M').value,md=M>=360?0:M>=282?5:10,u0=2*Math.PI*k/N,w=[];let st=null,last=0;
+ for(let t=D*86400;t<(D+1)*86400;t+=10){const p=ecef(t,u0),q=[p[0]-gsV[0],p[1]-gsV[1],p[2]-gsV[2]],el=Math.asin(dot(q,gsV)/R/nrm(q))/D2R;if(el>=md){if(st===null)st=t;last=t}else if(st!==null){w.push([st,last+10]);st=null}}
+ if(st!==null)w.push([st,last+10]);let ws=w.map(([a,b])=>{const c=(a+b)/2,g=Math.min(b-a,480);return[c-g/2,c+g/2]});
+ if(md===0)ws=ws.sort((x,y)=>(y[1]-y[0])-(x[1]-x[0])).slice(0,4).sort((x,y)=>x[0]-y[0]);return ws}
+const DC={};
+function dayCtx(){const D=+$('D').value,N=+$('N').value,E=+$('E').value,M=+$('M').value,key=[D,N,E,M].join();if(DC[key])return DC[key];
+ const ev=coverage(E,N).ev.filter(t=>t>=D*86400&&t<(D+1)*86400).slice(0,3);let ps=[];for(let k=0;k<N;k++)ps=ps.concat(passesDay(D,k,N));ps.sort((a,b)=>a[0]-b[0]);return DC[key]={D,ev,ps}}
+power=function(F,S){const cx=dayCtx(),dt=10,E=[],t0=cx.D*86400,ne=cx.ev.length,np=Math.max(1,cx.ps.length),camT=ne?F/ne*60:0,sbT=ne?F*10/.25/np:0,uhT=ne?417/np:0;let soc=40,gen=0,ld=0,min=40;
+ for(let i=0;i<8640;i++){const t=t0+i*dt,p=eci(t,0),s=sun(t),pr=dot(p,s),pp=Math.hypot(p[0]-pr*s[0],p[1]-pr*s[1],p[2]-pr*s[2]),lit=!(pr<0&&pp<R);let L=2.1;
+  cx.ev.forEach(e=>{if(Math.abs(t-e)<camT/2)L+=3});cx.ps.forEach(q=>{const c=(q[0]+q[1])/2,u=(q[1]-q[0])*.75;if(ne&&Math.abs(t-c)<Math.min(sbT,u)/2)L+=8;if(ne&&Math.abs(t-c)<uhT/2)L+=2});
+  const G=lit?14*S:0;soc=Math.min(40,soc+(G-L)*dt/3600);gen+=G*dt/3600;ld+=L*dt/3600;min=Math.min(min,soc);E.push(soc)}return{E,gen,ld,min}};
+bufSeries=function(F,M){const cx=dayCtx(),o=[],t0=cx.D*86400,ne=cx.ev.length,fe=ne?F/ne:0,dn=new Set();let b=0;
+ for(let i=0;i<8640;i++){const t=t0+i*10;cx.ev.forEach((e,j)=>{if(!dn.has(j)&&t>=e){b+=fe*10;dn.add(j)}});cx.ps.forEach(q=>{const c=(q[0]+q[1])/2,L=(q[1]-q[0])*.75;if(t>=c-L/2&&t<c+L/2)b=Math.max(0,b-2.5)});o.push(b)}return o};
+$('nx').onclick=()=>{const cv=coverage(+$('E').value,+$('N').value),cur=(+$('D').value)*86400+tL;let nx=cv.ev.find(t=>t>cur+60);if(nx===undefined)nx=cv.ev[0];if(nx===undefined)return;$('D').value=Math.floor(nx/86400);tL=Math.max(0,nx%86400-120);$('L').value=tL;update()};
+{const f=coverage(25,1).ev[0];if(f!==undefined){$('D').value=Math.floor(f/86400);tL=Math.max(0,f%86400-600);$('L').value=tL}}
+update();demo();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
+</script></body></html>

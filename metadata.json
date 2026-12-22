@@ -1,0 +1,6 @@
+{
+  "name": "PARALI-Sat Mission Workbench",
+  "description": "Interactive 3U CubeSat mission simulator, orbital coverage model, power and data budget analyzer, and synthetic burn-scar detection workbench for stubble-burn mapping over Sangrur, Punjab.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

@@ -10,6 +10,7 @@
 
 **Program:** India Space Lab — Cansat & Cubesat Project (Winter Internship 2026–27)  
 **Author:** Vishant Bhardwaj  
+**Live App:** [https://vishantbhardwaj18.github.io/parali-punjab-satellite/](https://vishantbhardwaj18.github.io/parali-punjab-satellite/)  
 **Institute:** SRM Institute of Science and Technology, Delhi-NCR Campus  
 **Mission Window:** 15 October – 30 November 2026 (47-day burning season)  
 **Orbit:** Circular 500 km Sun-synchronous orbit (SSO), inclination $97.4^\circ$, 10:30 LTDN
